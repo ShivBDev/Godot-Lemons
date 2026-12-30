@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="UpgradeItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrades/UpgradeItem.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/up_bigger_sugar_bins.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = "bigger_sugar_bins"
+display_name = "Bigger Sugar Bins"
+description = "Sealed bins hold more sweetener: Increased sugar storage."
+group = 1
+sort_order = 5
+max_level = 12
+base_cost = 48.0
+cost_growth = 1.6
+icon = ExtResource("2_icon")
+stat = 8
+mode = 0
+per_level = 20.0
+min_value = 60.0

@@ -7,7 +7,10 @@ extends Control
 # Audio values are owned by the AudioManager autoload, kept in its own local
 # config, so nothing here touches the player save.
 
+const MAX_USERNAME_LENGTH: int = 20
+
 @onready var _title: Label = $Title
+@onready var _version: Label = $Version
 @onready var mainPage: Control = $MainPage
 @onready var audioPage: Control = $AudioPage
 @onready var accountPage: Control = $AccountPage
@@ -33,6 +36,7 @@ extends Control
 @onready var accountBack: Button = $AccountPage/BackButton
 
 func _ready() -> void:
+	_version.text = PlayerData.VERSION
 	audioButton.pressed.connect(_show_page.bind(audioPage))
 	accountButton.pressed.connect(_show_page.bind(accountPage))
 	audioBack.pressed.connect(_show_page.bind(mainPage))
@@ -61,8 +65,8 @@ func _ready() -> void:
 func _show_page(page: Control) -> void:
 	# Each subpage carries its own heading, so the tab's title steps aside.
 	_title.visible = page == mainPage
-	for p in [mainPage, audioPage, accountPage]:
-		p.visible = p == page
+	for subpage: Control in [mainPage, audioPage, accountPage]:
+		subpage.visible = subpage == page
 
 func _on_visibility_changed() -> void:
 	if visible:
@@ -110,12 +114,12 @@ func _on_change_username_pressed() -> void:
 	newUsernameField.grab_focus()
 
 func _on_new_username_submitted() -> void:
-	var requestedUsername : String = newUsernameField.text.strip_edges()
-	if requestedUsername == "" or \
-		requestedUsername == PlayerData.username or \
-		requestedUsername.length() > 20:
-			return
-	PlayerData.username = requestedUsername
+	var requested_username: String = newUsernameField.text.strip_edges()
+	if requested_username.is_empty() or requested_username == PlayerData.username:
+		return
+	if requested_username.length() > MAX_USERNAME_LENGTH:
+		return
+	PlayerData.username = requested_username
 	GameNet.sync_user_data(true)
 	PlayerData.profile_updated.emit()
 
@@ -123,7 +127,7 @@ func _on_delete_account_pressed() -> void:
 	deleteAccountModal.popup_centered()
 
 func _on_delete_account_confirmed() -> void:
-	var confirmationText : String = deleteAccountConfirmationField.text.strip_edges()
-	if confirmationText != "DeleteMe":
+	var confirmation: String = deleteAccountConfirmationField.text.strip_edges()
+	if confirmation != "DeleteMe":
 		return
 	GameNet.delete_player_account()

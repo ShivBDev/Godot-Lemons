@@ -43,38 +43,38 @@ const IDEAL_ONE_OFF_CHANCE: float = 0.35
 
 # Outfit palettes. Shirt colour is rolled in HSV instead of being drawn from a
 # list, so the crowd stays varied no matter how many customers spawn.
-const SKIN_TONES: Array = [
+const SKIN_TONES: Array[Color] = [
 	Color(0.99, 0.86, 0.73), Color(0.93, 0.77, 0.61), Color(0.80, 0.62, 0.45),
 	Color(0.62, 0.44, 0.32), Color(0.45, 0.31, 0.22),
 ]
-const HAIR_COLORS: Array = [
+const HAIR_COLORS: Array[Color] = [
 	Color(0.15, 0.11, 0.09), Color(0.36, 0.22, 0.13), Color(0.62, 0.44, 0.22),
 	Color(0.87, 0.74, 0.44), Color(0.56, 0.20, 0.12), Color(0.32, 0.32, 0.36),
 ]
-const PANTS_COLORS: Array = [
+const PANTS_COLORS: Array[Color] = [
 	Color(0.22, 0.27, 0.4), Color(0.35, 0.24, 0.17), Color(0.5, 0.5, 0.53),
 	Color(0.25, 0.34, 0.28), Color(0.62, 0.5, 0.34), Color(0.4, 0.2, 0.24),
 ]
-const SHOE_COLORS: Array = [
+const SHOE_COLORS: Array[Color] = [
 	Color(0.18, 0.16, 0.16), Color(0.42, 0.26, 0.16), Color(0.86, 0.86, 0.82),
 	Color(0.55, 0.14, 0.14), Color(0.2, 0.3, 0.5),
 ]
-const HAT_COLORS: Array = [
+const HAT_COLORS: Array[Color] = [
 	Color(0.86, 0.3, 0.24), Color(0.25, 0.45, 0.7), Color(0.95, 0.86, 0.55),
 	Color(0.35, 0.6, 0.35), Color(0.9, 0.9, 0.88), Color(0.5, 0.35, 0.6),
 ]
 
 # Area wardrobe palettes. Suits stay deliberately sober so the tie and the bag
 # carry the colour, and the office crowd still reads as individuals.
-const SUIT_COLORS: Array = [
+const SUIT_COLORS: Array[Color] = [
 	Color(0.16, 0.18, 0.24), Color(0.22, 0.22, 0.26), Color(0.30, 0.25, 0.22),
 	Color(0.14, 0.16, 0.20), Color(0.27, 0.27, 0.32),
 ]
-const TIE_COLORS: Array = [
+const TIE_COLORS: Array[Color] = [
 	Color(0.72, 0.14, 0.18), Color(0.16, 0.32, 0.62), Color(0.85, 0.72, 0.20),
 	Color(0.20, 0.45, 0.30), Color(0.55, 0.20, 0.55), Color(0.90, 0.90, 0.88),
 ]
-const BRIEFCASE_COLORS: Array = [
+const BRIEFCASE_COLORS: Array[Color] = [
 	Color(0.30, 0.20, 0.14), Color(0.16, 0.14, 0.16), Color(0.38, 0.27, 0.18),
 ]
 
@@ -84,7 +84,7 @@ enum Hat { NONE, CAP_FORWARD, CAP_BACKWARD, SUN, BUCKET, BEANIE, HEADBAND }
 enum Bottom { PANTS, SKIRT, SHORTS }
 enum Extra { NONE, GLASSES, BACKPACK, APRON, BOW }
 
-var sim
+var sim: DaySimulation = null
 var state: State = State.SPAWN
 # Set before add_child() to make this a passer-by or a puppet.
 var puppet: bool = false
@@ -163,7 +163,7 @@ var _facing_yaw: float = MODEL_FORWARD_YAW
 # front and then back down the line to a slot is what used to march arrivals
 # straight through the people already queueing. The sim picks a lane and the
 # customer walks to the back of it instead.
-func spawn(sim_ref, weather_ref, route_points: PackedVector3Array = PackedVector3Array()) -> void:
+func spawn(sim_ref: DaySimulation, weather_ref: Dictionary, route_points: PackedVector3Array = PackedVector3Array()) -> void:
 	sim = sim_ref
 	_waypoints = route_points.duplicate()
 	if _waypoints.size() > 1 and sim != null and is_instance_valid(sim):
@@ -175,17 +175,15 @@ func spawn(sim_ref, weather_ref, route_points: PackedVector3Array = PackedVector
 	ice_bias = _ice_bias_for(weather_ref)
 
 # A passer-by: walks the path from start_index onward, then the sim frees it.
-func spawn_passerby(sim_ref, path: PackedVector3Array, start_index: int = 0) -> void:
+func spawn_passerby(sim_ref: DaySimulation, path: PackedVector3Array, start_index: int = 0) -> void:
 	sim = sim_ref
 	puppet = false
 	_waypoints = path
 	_waypoint_index = clampi(start_index, 0, maxi(0, path.size() - 1))
 	state = State.PASSBY
 
-func _ice_bias_for(weather_ref) -> int:
-	if typeof(weather_ref) == TYPE_DICTIONARY:
-		return Weather.ice_bias_for(weather_ref)
-	return 0
+func _ice_bias_for(weather_ref: Dictionary) -> int:
+	return Weather.ice_bias_for(weather_ref)
 
 func _ready() -> void:
 	_randomize_outfit()
@@ -276,7 +274,7 @@ func _randomize_bottom(skin: Color) -> void:
 		_:
 			_tint(pants_mesh, PANTS_COLORS[randi() % PANTS_COLORS.size()])
 
-func _roll_bottom() -> int:
+func _roll_bottom() -> Bottom:
 	var roll: float = randf()
 	if roll < 0.55:
 		return Bottom.PANTS
@@ -298,7 +296,7 @@ func _randomize_hat() -> void:
 	hat_brim.scale = Vector3.ONE
 	hat_brim.position = Vector3(0.0, 1.44, 0.0)
 	hat_brim.rotation.y = 0.0
-	var style: int = _roll_hat()
+	var style: Hat = _roll_hat()
 	if style == Hat.NONE:
 		return
 	hat.visible = true
@@ -332,7 +330,7 @@ func _randomize_hat() -> void:
 	_tint(hat_beanie, hat_color)
 	_tint(hat_headband, hat_color)
 
-func _roll_hat() -> int:
+func _roll_hat() -> Hat:
 	var roll: float = randf()
 	if roll < 0.28:
 		return Hat.NONE
@@ -370,7 +368,7 @@ func _randomize_extra() -> void:
 			_tint(bow, Color.from_hsv(randf(), randf_range(0.5, 0.9), randf_range(0.6, 0.95)))
 			bow.visible = true
 
-func _roll_extra() -> int:
+func _roll_extra() -> Extra:
 	var roll: float = randf()
 	if roll < 0.5:
 		return Extra.NONE
@@ -437,7 +435,7 @@ func _dress_stadium() -> void:
 func _tint(node: MeshInstance3D, color: Color) -> void:
 	if node == null:
 		return
-	var mat: StandardMaterial3D = node.material_override.duplicate()
+	var mat: StandardMaterial3D = node.material_override.duplicate() as StandardMaterial3D
 	mat.albedo_color = color
 	node.material_override = mat
 
@@ -481,7 +479,7 @@ func _process(_delta: float) -> void:
 				# Still in line: walk to this customer's slot in the lane. While
 				# the slot is far away the walk is steered, so it goes round the
 				# people already standing there instead of through them.
-				var to_slot := Vector3(queue_slot_pos.x - position.x, 0.0, queue_slot_pos.z - position.z)
+				var to_slot: Vector3 = Vector3(queue_slot_pos.x - position.x, 0.0, queue_slot_pos.z - position.z)
 				var slot_dist: float = to_slot.length()
 				if slot_dist > JOIN_STEER_DIST:
 					_bob(delta, true)
@@ -545,7 +543,7 @@ func _walk_list(points: PackedVector3Array, delta: float, steered: bool) -> bool
 # and slow down behind whoever is in the way; on-rails walkers go straight.
 # Returns true when the target is reached.
 func _step_toward(target: Vector3, delta: float, steered: bool, epsilon: float) -> bool:
-	var to := Vector3(target.x - position.x, 0.0, target.z - position.z)
+	var to: Vector3 = Vector3(target.x - position.x, 0.0, target.z - position.z)
 	var dist: float = to.length()
 	var speed: float = walk_speed * (speed_factor if steered else 1.0)
 	var step: float = speed * delta
@@ -579,7 +577,7 @@ func _face_toward_next(instant: bool) -> void:
 	if _waypoint_index >= _waypoints.size():
 		return
 	var target: Vector3 = _waypoints[_waypoint_index]
-	var travel := Vector3(target.x - position.x, 0.0, target.z - position.z)
+	var travel: Vector3 = Vector3(target.x - position.x, 0.0, target.z - position.z)
 	if travel.length_squared() < 0.0001:
 		return
 	_facing_yaw = atan2(-travel.x, -travel.z)
@@ -719,25 +717,25 @@ func _apply_news_to_ideals() -> void:
 	ideal_ice = clampi(ideal_ice + int(shift.get("ice", 0)), 0, 16)
 
 func _news_for_here() -> NewsItem:
-	var newsItem: NewsItem = NewsCatalog.get_item(PlayerData.current_news())
-	if newsItem == null or not NewsCatalog.applies_to_area(newsItem.newsId, PlayerData.current_area):
+	var news_item: NewsItem = NewsCatalog.get_item(PlayerData.current_news())
+	if news_item == null or not NewsCatalog.applies_to_area(news_item.news_id, PlayerData.current_area):
 		return null
-	return newsItem
+	return news_item
 
 func _news_price_mult() -> float:
 	var item: NewsItem = _news_for_here()
-	if item == null or item.effects != NewsItem.EffectTarget.price:
+	if item == null or item.effect != NewsItem.EffectTarget.PRICE:
 		return 1.0
 	return maxf(0.5, item.value)
 
 func _news_patience_mult() -> float:
 	var item: NewsItem = _news_for_here()
-	if item == null or item.effects != NewsItem.EffectTarget.patience:
+	if item == null or item.effect != NewsItem.EffectTarget.PATIENCE:
 		return 1.0
 	return maxf(0.4, item.value)
 
 func _news_line_bonus() -> int:
 	var item: NewsItem = _news_for_here()
-	if item == null or item.effects != NewsItem.EffectTarget.line:
+	if item == null or item.effect != NewsItem.EffectTarget.LINE:
 		return 0
 	return int(round(item.value))

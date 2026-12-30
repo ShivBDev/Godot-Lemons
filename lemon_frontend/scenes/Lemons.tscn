@@ -16,7 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://bwlokuyn7d6ls" path="res://assets/ui/icons/logout.svg" id="9_ngp1r"]
 [ext_resource type="Script" uid="uid://o5odkeavgscb" path="res://scripts/menus/upgrades/UpgradesMenu.gd" id="9_upgrade"]
 [ext_resource type="Script" uid="uid://b0w4sargx7ewq" path="res://scripts/menus/staff/StaffMenu.gd" id="10_staff"]
-[ext_resource type="Script" uid="uid://dsgjn5ubcnyl2" path="res://scripts/news/NewsTicker.gd" id="11_news"]
+[ext_resource type="Script" uid="uid://dsgjn5ubcnyl2" path="res://scripts/menus/NewsTicker.gd" id="11_news"]
 [ext_resource type="Texture2D" uid="uid://cgxok2bn0i4l" path="res://assets/ui/icons/lemon.png" id="11_quqse"]
 [ext_resource type="Texture2D" uid="uid://l243q2p2ctsw" path="res://assets/ui/icons/sugar.png" id="12_tnwbb"]
 [ext_resource type="Texture2D" uid="uid://c1i486y6kgv51" path="res://assets/ui/icons/ice.png" id="13_hgufp"]
@@ -27,6 +27,9 @@
 [ext_resource type="Texture2D" uid="uid://bnr5gnuiwioa7" path="res://assets/ui/icons/staff.png" id="17_yhgdi"]
 [ext_resource type="Texture2D" uid="uid://bo4k8ugplj137" path="res://assets/ui/icons/map.png" id="18_b1rpu"]
 [ext_resource type="Texture2D" uid="uid://bfxiinr6k6dg7" path="res://assets/ui/icons/settings.png" id="19_m5vgt"]
+[ext_resource type="PackedScene" path="res://scenes/ui/UpgradeRow.tscn" id="20_upgrade_row"]
+[ext_resource type="PackedScene" path="res://scenes/ui/StaffRow.tscn" id="21_staff_row"]
+[ext_resource type="PackedScene" path="res://scenes/ui/AreaRow.tscn" id="22_area_row"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_t2uw5"]
 font_size = 80
@@ -42,6 +45,10 @@ font_color = Color(0, 0, 0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_swyiq"]
 font_size = 32
+font_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_opoiv"]
+font_size = 24
 font_color = Color(0, 0, 0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_qk17a"]
@@ -271,10 +278,21 @@ script = ExtResource("3_522g8")
 layout_mode = 0
 offset_left = 24.0
 offset_top = 24.0
-offset_right = 676.0
+offset_right = 156.0
 offset_bottom = 72.0
 text = "Settings"
 label_settings = SubResource("LabelSettings_swyiq")
+
+[node name="Version" type="Label" parent="GameView/GamePanel/Menus/SettingsMenu" unique_id=1876793737]
+layout_mode = 0
+offset_left = 390.0
+offset_top = 24.0
+offset_right = 675.0
+offset_bottom = 72.0
+text = "Version"
+label_settings = SubResource("LabelSettings_opoiv")
+horizontal_alignment = 2
+vertical_alignment = 2
 
 [node name="LogoutConfirmation" type="ConfirmationDialog" parent="GameView/GamePanel/Menus/SettingsMenu" unique_id=1950567349]
 oversampling_override = 1.0
@@ -913,6 +931,10 @@ text = "Per Pitcher"
 custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 theme_override_constants/separation = 10
+metadata/step = 1.0
+metadata/min = 1.0
+metadata/max = 20.0
+metadata/money = false
 
 [node name="Icon" type="TextureRect" parent="GameView/GamePanel/Menus/RecipeMenu/Layout/Column/Scroll/Rows/recipe_lemons" unique_id=1718508532]
 custom_minimum_size = Vector2(34, 34)
@@ -956,6 +978,10 @@ text = "+"
 custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 theme_override_constants/separation = 10
+metadata/step = 1.0
+metadata/min = 1.0
+metadata/max = 20.0
+metadata/money = false
 
 [node name="Icon" type="TextureRect" parent="GameView/GamePanel/Menus/RecipeMenu/Layout/Column/Scroll/Rows/recipe_sugar" unique_id=338609713]
 custom_minimum_size = Vector2(34, 34)
@@ -1005,6 +1031,10 @@ text = "Per Cup"
 custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 theme_override_constants/separation = 10
+metadata/step = 1.0
+metadata/min = 0.0
+metadata/max = 20.0
+metadata/money = false
 
 [node name="Icon" type="TextureRect" parent="GameView/GamePanel/Menus/RecipeMenu/Layout/Column/Scroll/Rows/recipe_ice" unique_id=666513722]
 custom_minimum_size = Vector2(34, 34)
@@ -1048,6 +1078,10 @@ text = "+"
 custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 theme_override_constants/separation = 10
+metadata/step = 0.25
+metadata/min = 2.5
+metadata/max = 15.0
+metadata/money = true
 
 [node name="IconSpacer" type="Control" parent="GameView/GamePanel/Menus/RecipeMenu/Layout/Column/Scroll/Rows/sale_price" unique_id=169093647]
 custom_minimum_size = Vector2(34, 0)
@@ -1138,10 +1172,96 @@ layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Rows" type="VBoxContainer" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll" unique_id=1727856270]
+[node name="Rows" type="VBoxContainer" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll" unique_id=255587964]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
+
+[node name="SectionTheStand" type="Label" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=1768264416]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.33, 0.19, 1)
+theme_override_font_sizes/font_size = 19
+text = "The Stand"
+
+[node name="bigger_pitcher" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=2117649510 instance=ExtResource("20_upgrade_row")]
+layout_mode = 2
+upgrade_id = "bigger_pitcher"
+
+[node name="Separator" type="HSeparator" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=2127514692]
+layout_mode = 2
+
+[node name="faster_brewing" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=48769239 instance=ExtResource("20_upgrade_row")]
+layout_mode = 2
+upgrade_id = "faster_brewing"
+
+[node name="Separator2" type="HSeparator" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=485594752]
+layout_mode = 2
+
+[node name="faster_serving" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=385154330 instance=ExtResource("20_upgrade_row")]
+layout_mode = 2
+upgrade_id = "faster_serving"
+
+[node name="Separator3" type="HSeparator" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=320893250]
+layout_mode = 2
+
+[node name="advertising" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=93095115 instance=ExtResource("20_upgrade_row")]
+layout_mode = 2
+upgrade_id = "advertising"
+
+[node name="SectionStorage" type="Label" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=1061552680]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.33, 0.19, 1)
+theme_override_font_sizes/font_size = 19
+text = "Storage"
+
+[node name="extra_shelving" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=800876293 instance=ExtResource("20_upgrade_row")]
+layout_mode = 2
+upgrade_id = "extra_shelving"
+
+[node name="Separator4" type="HSeparator" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=775180564]
+layout_mode = 2
+
+[node name="bigger_sugar_bins" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=383661602 instance=ExtResource("20_upgrade_row")]
+layout_mode = 2
+upgrade_id = "bigger_sugar_bins"
+
+[node name="Separator5" type="HSeparator" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=1511520026]
+layout_mode = 2
+
+[node name="chest_freezer" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=1720774116 instance=ExtResource("20_upgrade_row")]
+layout_mode = 2
+upgrade_id = "chest_freezer"
+
+[node name="Separator6" type="HSeparator" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=1572453683]
+layout_mode = 2
+
+[node name="cup_racking" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=1360610653 instance=ExtResource("20_upgrade_row")]
+layout_mode = 2
+upgrade_id = "cup_racking"
+
+[node name="SectionSupplies" type="Label" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=2097505308]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.33, 0.19, 1)
+theme_override_font_sizes/font_size = 19
+text = "Supplies"
+
+[node name="insulated_ice_chest" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=260206280 instance=ExtResource("20_upgrade_row")]
+layout_mode = 2
+upgrade_id = "insulated_ice_chest"
+
+[node name="Separator7" type="HSeparator" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=1232067567]
+layout_mode = 2
+
+[node name="ice_maker" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=1320908539 instance=ExtResource("20_upgrade_row")]
+layout_mode = 2
+upgrade_id = "ice_maker"
+
+[node name="Separator8" type="HSeparator" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=1533144094]
+layout_mode = 2
+
+[node name="walk_in_cooler" parent="GameView/GamePanel/Menus/UpgradesMenu/Layout/Column/Scroll/Rows" unique_id=472815647 instance=ExtResource("20_upgrade_row")]
+layout_mode = 2
+upgrade_id = "walk_in_cooler"
 
 [node name="AreasMenu" type="Control" parent="GameView/GamePanel/Menus" unique_id=1907334514]
 visible = false
@@ -1209,6 +1329,17 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
+[node name="Neighborhood" parent="GameView/GamePanel/Menus/AreasMenu/Layout/Column/Scroll/Rows" unique_id=1240939132 instance=ExtResource("22_area_row")]
+layout_mode = 2
+
+[node name="Downtown" parent="GameView/GamePanel/Menus/AreasMenu/Layout/Column/Scroll/Rows" unique_id=1767896594 instance=ExtResource("22_area_row")]
+layout_mode = 2
+area_id = 1
+
+[node name="Stadium" parent="GameView/GamePanel/Menus/AreasMenu/Layout/Column/Scroll/Rows" unique_id=477869482 instance=ExtResource("22_area_row")]
+layout_mode = 2
+area_id = 2
+
 [node name="StaffMenu" type="Control" parent="GameView/GamePanel/Menus" unique_id=1154780729]
 visible = false
 anchors_preset = 0
@@ -1274,6 +1405,13 @@ horizontal_scroll_mode = 0
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
+
+[node name="Server" parent="GameView/GamePanel/Menus/StaffMenu/Layout/Column/Scroll/Rows" unique_id=1962076899 instance=ExtResource("21_staff_row")]
+layout_mode = 2
+
+[node name="Advertiser" parent="GameView/GamePanel/Menus/StaffMenu/Layout/Column/Scroll/Rows" unique_id=1648849383 instance=ExtResource("21_staff_row")]
+layout_mode = 2
+staff_id = 1
 
 [node name="NewsTicker" type="Panel" parent="GameView/GamePanel" unique_id=2018144720]
 layout_mode = 1

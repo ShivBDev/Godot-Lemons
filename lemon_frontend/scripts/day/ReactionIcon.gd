@@ -25,7 +25,7 @@ const HEAD_OFFSET: float = 1.95
 # neighbours in a line.
 const PIXEL_SIZE: float = 0.0019
 
-const PATHS: Dictionary = {
+const PATHS: Dictionary[String, String] = {
 	"love": "res://assets/ui/icons/face_loved.svg",
 	"neutral": "res://assets/ui/icons/face_neutral.svg",
 	"dislike": "res://assets/ui/icons/face_disliked.svg",
@@ -35,7 +35,7 @@ const PATHS: Dictionary = {
 	"stock": "res://assets/ui/icons/react_soldout.svg",
 }
 
-static var _cache: Dictionary = {}
+static var _cache: Dictionary[String, Texture2D] = {}
 
 var _age: float = 0.0
 # The person this badge belongs to while they are alive, plus the last spot
@@ -50,7 +50,7 @@ static func texture_for(kind: String) -> Texture2D:
 	var path: String = str(PATHS.get(kind, ""))
 	var tex: Texture2D = null
 	if not path.is_empty() and ResourceLoader.exists(path):
-		tex = load(path)
+		tex = load(path) as Texture2D
 	_cache[kind] = tex
 	return tex
 
@@ -66,7 +66,7 @@ static func make(kind: String) -> ReactionIcon:
 	var tex: Texture2D = texture_for(kind)
 	if tex == null:
 		return null
-	var icon := ReactionIcon.new()
+	var icon: ReactionIcon = ReactionIcon.new()
 	icon.texture = tex
 	return icon
 

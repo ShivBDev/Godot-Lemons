@@ -4,3 +4,6 @@
 
 # Summer Engine local-only state (SummerGit, caches, locks)
 .summer/local/
+
+# macOS
+.DS_Store

@@ -30,7 +30,7 @@ const AD_SCALE: float = 0.95
 
 var _keeper: Node3D
 var _server: Node3D
-var _advertiser: Node3D
+var _advertiser: Customer
 var _ad_toward_b: bool = true
 var _ad_pause: float = 0.0
 
@@ -71,17 +71,17 @@ func _process(delta: float) -> void:
 
 func _refresh() -> void:
 	if _server != null:
-		_server.visible = PlayerData.is_hired(StaffMember.STAFF_ID.server)
+		_server.visible = PlayerData.is_hired(StaffMember.STAFF_ID.SERVER)
 	if _advertiser != null:
-		_advertiser.visible = PlayerData.is_hired(StaffMember.STAFF_ID.advertiser)
+		_advertiser.visible = PlayerData.is_hired(StaffMember.STAFF_ID.ADVERTISER)
 
 # A real customer model in puppet mode: same silhouette and wardrobe as the
 # crowd, in the advertiser's colours, carrying a board.
-func _make_advertiser() -> Node3D:
+func _make_advertiser() -> Customer:
 	var scene: PackedScene = load("res://scenes/simulation_scenes/Customer.tscn")
 	if scene == null:
 		return null
-	var person = scene.instantiate()
+	var person: Customer = scene.instantiate() as Customer
 	person.name = "Advertiser"
 	# Set before it enters the tree: _ready() reads it to become a puppet and
 	# skips the customer-only setup.
@@ -113,7 +113,7 @@ func _make_person(person_name: String, shirt: Color, apron: bool) -> Node3D:
 		_mesh(root, "Apron", BoxMesh.new(), APRON, Vector3(0, 0.92, -0.12), Vector3(0.34, 0.42, 0.04))
 	return root
 
-func _mesh(parent: Node3D, mesh_name: String, mesh: Mesh, color: Color, pos: Vector3, scale: Vector3) -> void:
+func _mesh(parent: Node3D, mesh_name: String, mesh: Mesh, color: Color, pos: Vector3, mesh_scale: Vector3) -> void:
 	var inst := MeshInstance3D.new()
 	inst.name = mesh_name
 	inst.mesh = mesh
@@ -121,5 +121,5 @@ func _mesh(parent: Node3D, mesh_name: String, mesh: Mesh, color: Color, pos: Vec
 	mat.albedo_color = color
 	inst.material_override = mat
 	inst.position = pos
-	inst.scale = scale
+	inst.scale = mesh_scale
 	parent.add_child(inst)

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="UpgradeItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrades/UpgradeItem.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/up_chest_freezer.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = "chest_freezer"
+display_name = "Chest Freezer"
+description = "A deep freezer for ice: Increased ice storage."
+group = 1
+sort_order = 6
+max_level = 16
+base_cost = 40.0
+cost_growth = 1.5
+icon = ExtResource("2_icon")
+stat = 9
+mode = 0
+per_level = 50.0
+min_value = 200.0

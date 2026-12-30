@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ShopItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/shop/ShopItem.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+field = "lemon_stock"
+row_name = "Lemons"
+display_name = "Lemons"
+sort_order = 0
+small_quantity = 12
+small_price = 8.5
+medium_quantity = 24
+medium_price = 16.5
+large_quantity = 48
+large_price = 31.5

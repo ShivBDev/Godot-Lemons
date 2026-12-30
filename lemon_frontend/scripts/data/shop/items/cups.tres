@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ShopItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/shop/ShopItem.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+field = "cup_stock"
+row_name = "Cups"
+display_name = "Cups"
+sort_order = 3
+small_quantity = 75
+small_price = 7.0
+medium_quantity = 250
+medium_price = 18.5
+large_quantity = 500
+large_price = 34.5

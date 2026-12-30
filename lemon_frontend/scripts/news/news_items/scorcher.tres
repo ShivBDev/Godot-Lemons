@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="NewsItem" format=3 uid="uid://1li6raja2eyj"]
 
-[ext_resource type="Script" uid="uid://u5nwi7uyyt6" path="res://scripts/news/NewsResource.gd" id="1_j5idk"]
+[ext_resource type="Script" uid="uid://u5nwi7uyyt6" path="res://scripts/news/NewsItem.gd" id="1_j5idk"]
 
 [resource]
 script = ExtResource("1_j5idk")
-newsId = "scorcher"
+news_id = "scorcher"
 text = "Forecasters are calling today a scorcher. People will want ice."
-effects = 6
+effect = 6
 value = 1.0
 weather_push = 1
 data = {

@@ -72,13 +72,13 @@ const WEATHER_ICONS: Dictionary = {
 
 # The tally keys in card order. The card's rows live in DaySimulation.tscn;
 # these two lists are the only bridge the script needs to fill them.
-const REJECT_ROWS: Array = [
+const REJECT_ROWS: Array[Array] = [
 	["wait", "WaitRow"],
 	["queue", "QueueRow"],
 	["price", "PriceRow"],
 	["stock", "StockRow"],
 ]
-const TASTE_COLUMNS: Array = [
+const TASTE_COLUMNS: Array[Array] = [
 	["loved", "LovedColumn"],
 	["neutral", "NeutralColumn"],
 	["disliked", "DislikedColumn"],
@@ -121,11 +121,11 @@ var ice_made: float = 0.0
 var cups_left: int = 0
 var brewing: bool = false
 var brew_remaining: float = 0.0
-var serve_target = null
+var serve_target: Customer = null
 var serve_remaining: float = 0.0
 
-var customers: Array = []
-var queue: Array = []
+var customers: Array[Customer] = []
+var queue: Array[Customer] = []
 
 # Where the line actually is. Derived from the Stand node rather than written
 # down as numbers, so turning or moving the stand in the editor takes the queue
@@ -142,53 +142,55 @@ var perfect_cups: int = 0
 var loved_count: int = 0
 var neutral_count: int = 0
 var disliked_count: int = 0
-var opinion_lines: Array = []
+var opinion_lines: Array[String] = []
 # Second window. Null unless a server is hired for this day.
-var serve_target_b = null
+var serve_target_b: Customer = null
 var serve_remaining_b: float = 0.0
-var queue_b: Array = []
+var queue_b: Array[Customer] = []
 var _queue_front_b: Vector3 = Vector3(0.9, 0.0, APPROACH_Z)
 var _queue_center: Vector3 = Vector3(0.0, 0.0, APPROACH_Z)
 # Unit vector from lane A toward lane B, across the front of the counter.
 var _lane_side: Vector3 = Vector3(1.0, 0.0, 0.0)
 # The customer who last left each window, so the next one waits for them.
-var _lane_leaver: Array = [null, null]
+var _lane_leaver: Array[Customer] = [null, null]
 
 # Everyone walking about who no longer matters to the day: passers-by, and
 # customers on their way out. Kept apart from `customers` so the day can end
 # while the last buyer is still walking off up the street.
-var walkers: Array = []
+var walkers: Array[Customer] = []
 var _passby_timer: float = 0.0
 
-@onready var directionalLight: DirectionalLight3D = $DirectionalLight3D
-const startingLightAngle: float = 45.0
-const endingLightAngle: float = 125.0
-const lightAngleDelta: float = endingLightAngle - startingLightAngle
-@onready var rainControl: GPUParticles3D = $RainParticles
-@onready var snowControl: GPUParticles3D = get_node_or_null("SnowParticles")
-@onready var leafControl: GPUParticles3D = get_node_or_null("LeafParticles")
-func _update_weather_simulation():
-	var weather:Dictionary = PlayerData.today_weather()
-	var temp:int = weather["temp"]
+@onready var _sun: DirectionalLight3D = $DirectionalLight3D
+@onready var _rain: GPUParticles3D = $RainParticles
+@onready var _snow: GPUParticles3D = get_node_or_null("SnowParticles")
+@onready var _leaves: GPUParticles3D = get_node_or_null("LeafParticles")
+
+const STARTING_LIGHT_ANGLE: float = 45.0
+const ENDING_LIGHT_ANGLE: float = 125.0
+const LIGHT_ANGLE_DELTA: float = ENDING_LIGHT_ANGLE - STARTING_LIGHT_ANGLE
+
+func _update_weather_simulation() -> void:
+	var weather: Dictionary = PlayerData.today_weather()
+	var temp: int = int(weather["temp"])
 	var season: Weather.Season = PlayerData.season()
 	var precipitating: bool = bool(weather["raining"])
-	directionalLight.light_energy = (float(temp) / 100) * 1.5
+	_sun.light_energy = (float(temp) / 100) * 1.5
 	# Rain in summer, fall and spring; winter turns the same precipitation into
 	# snow. Leaves drift all through fall whether or not it is wet.
-	if rainControl != null:
-		rainControl.emitting = precipitating and season != Weather.Season.Winter
-	if snowControl != null:
-		snowControl.emitting = precipitating and season == Weather.Season.Winter
-	if leafControl != null:
-		leafControl.emitting = season == Weather.Season.Fall
+	if _rain != null:
+		_rain.emitting = precipitating and season != Weather.Season.WINTER
+	if _snow != null:
+		_snow.emitting = precipitating and season == Weather.Season.WINTER
+	if _leaves != null:
+		_leaves.emitting = season == Weather.Season.FALL
 	if precipitating:
-		directionalLight.light_energy *= 0.7
+		_sun.light_energy *= 0.7
 
 @onready var stand: Node3D = get_node_or_null("Stand")
 # The current area's scenery is instanced under this node and swapped for a
 # different area's scene when the player moves the stand.
 @onready var level_holder: Node3D = get_node_or_null("LevelHolder")
-var loaded_level_scene: String = ""
+var _loaded_level_scene: String = ""
 @onready var time_label: Label = $HUD/TopBar/DayTimeLabel
 @onready var top_bar: Panel = $HUD/TopBar
 @onready var status_money_label: Label = $HUD/StatusBar/MoneyLabel
@@ -283,9 +285,9 @@ func start_day() -> void:
 	brew_remaining = 0.0
 	serve_target = null
 	serve_remaining = 0.0
-	for c in customers:
-		if is_instance_valid(c):
-			c.queue_free()
+	for customer: Customer in customers:
+		if is_instance_valid(customer):
+			customer.queue_free()
 	customers.clear()
 	queue.clear()
 	results_panel.visible = false
@@ -300,7 +302,7 @@ func start_day() -> void:
 	update_hud()
 	_update_speed_button()
 	_refresh_status_bar()
-	directionalLight.rotation.y = startingLightAngle
+	_sun.rotation.y = STARTING_LIGHT_ANGLE
 
 func _process(_delta: float) -> void:
 	# The ambient crowd walks whether or not a day is running, so the street
@@ -316,7 +318,7 @@ func _process(_delta: float) -> void:
 		spawning = false
 	elif day_remaining <= spawn_stop_buffer:
 		spawning = false
-	directionalLight.rotation.y = deg_to_rad(startingLightAngle + (1 - day_remaining/day_length)*lightAngleDelta)
+	_sun.rotation.y = deg_to_rad(STARTING_LIGHT_ANGLE + (1.0 - day_remaining / day_length) * LIGHT_ANGLE_DELTA)
 	if spawning:
 		spawn_timer -= delta
 		if spawn_timer <= 0.0:
@@ -381,7 +383,7 @@ func _refresh_level() -> void:
 	var scene_path: String = AreaCatalog.get_area(PlayerData.current_area).level
 	if scene_path.is_empty():
 		return
-	if scene_path == loaded_level_scene and level_holder.get_child_count() > 0:
+	if scene_path == _loaded_level_scene and level_holder.get_child_count() > 0:
 		return
 	var packed: PackedScene = load(scene_path)
 	if packed == null:
@@ -389,11 +391,11 @@ func _refresh_level() -> void:
 		return
 	# Swap the old scenery out before the new scene goes in, so the two never
 	# overlap for a frame.
-	for child in level_holder.get_children():
+	for child: Node in level_holder.get_children():
 		level_holder.remove_child(child)
 		child.queue_free()
 	level_holder.add_child(packed.instantiate())
-	loaded_level_scene = scene_path
+	_loaded_level_scene = scene_path
 	# New streets, new crowd: the old passers-by were walking the last area's
 	# paths and would cut straight through the new scenery.
 	_reset_passersby()
@@ -452,7 +454,7 @@ func get_line_end_point() -> Vector3:
 	return _queue_front + _queue_dir * (float(queue.size()) * QUEUE_SPACING)
 
 func _server_hired() -> bool:
-	return PlayerData.is_hired(StaffMember.STAFF_ID.server)
+	return PlayerData.is_hired(StaffMember.STAFF_ID.SERVER)
 
 func get_line_end_point_b() -> Vector3:
 	return _queue_front_b + _queue_dir * (float(queue_b.size()) * QUEUE_SPACING)
@@ -473,64 +475,63 @@ func _can_serve_a_cup() -> bool:
 		return true
 	return brewing or _can_brew()
 
-func on_customer_arrived(c) -> void:
+func on_customer_arrived(customer: Customer) -> void:
 	# Nobody joins the line when not even one cup could be served.
 	if not _can_serve_a_cup():
-		_reject_customer(c, "Out of stock!")
+		_reject_customer(customer, "Out of stock!")
 		return
 	# With two windows open the customer joins the shorter line and is told
 	# which lane it is; with one window, the keeper's lane. Both lanes are
 	# real queue arrays, so the two lines stand side by side and never merge.
 	var use_b: bool = _server_hired() and _line_length(queue_b, serve_target_b) < _line_length(queue, serve_target)
-	var line: Array = queue_b if use_b else queue
-	var serving = serve_target_b if use_b else serve_target
-	var line_len: int = _line_length(line, serving)
-	if line_len > c.line_tolerance:
-		_reject_customer(c, "Line too long!")
+	var line: Array[Customer] = queue_b if use_b else queue
+	var serving: Customer = serve_target_b if use_b else serve_target
+	if _line_length(line, serving) > customer.line_tolerance:
+		_reject_customer(customer, "Line too long!")
 		return
-	line.append(c)
-	c.queue_lane = 1 if use_b else 0
-	c.enter_queue()
+	line.append(customer)
+	customer.queue_lane = 1 if use_b else 0
+	customer.enter_queue()
 
-func on_customer_gave_up(c) -> void:
-	queue.erase(c)
-	queue_b.erase(c)
-	_reject_customer(c, "Gotta go!")
+func on_customer_gave_up(customer: Customer) -> void:
+	queue.erase(customer)
+	queue_b.erase(customer)
+	_reject_customer(customer, "Gotta go!")
 
-func _line_length(line: Array, serving) -> int:
+func _line_length(line: Array[Customer], serving: Customer) -> int:
 	return line.size() + (1 if serving != null else 0)
 
 # A customer who has reached the end of their leave route. They are already
 # out of the queue by then; this only frees the model.
-func on_customer_finished(c) -> void:
-	walkers.erase(c)
-	customers.erase(c)
-	queue.erase(c)
-	queue_b.erase(c)
-	if is_instance_valid(c):
-		c.queue_free()
+func on_customer_finished(customer: Customer) -> void:
+	walkers.erase(customer)
+	customers.erase(customer)
+	queue.erase(customer)
+	queue_b.erase(customer)
+	if is_instance_valid(customer):
+		customer.queue_free()
 
 # A passer-by finished their through-path.
-func on_passerby_done(c) -> void:
-	walkers.erase(c)
-	if is_instance_valid(c):
-		c.queue_free()
+func on_passerby_done(customer: Customer) -> void:
+	walkers.erase(customer)
+	if is_instance_valid(customer):
+		customer.queue_free()
 
 func _spawn_customer() -> void:
 	PlayerData.note_customer_arrival()
-	var c = CustomerScene.instantiate()
+	var customer: Customer = CustomerScene.instantiate()
 	# Routes come from the area, so the crowd walks in off the right streets
 	# for wherever the stand is set up today.
-	var area_routes: Array = PlayerData.area_routes()
-	var route: PackedVector3Array = PackedVector3Array(area_routes[randi() % area_routes.size()])
+	var area_routes: Array[PackedVector3Array] = PlayerData.area_routes()
+	var route: PackedVector3Array = area_routes[randi() % area_routes.size()]
 	# Start on the route's first waypoint: the customer is already walking in
 	# from the edge of the block rather than appearing in front of the stand.
-	c.position = route[0]
+	customer.position = route[0]
 	# Weather is handed over before the customer enters the tree, because
 	# _ready() rolls the ideals with the weather bias baked in.
-	c.spawn(self, PlayerData.today_weather(), route)
-	add_child(c)
-	customers.append(c)
+	customer.spawn(self, PlayerData.today_weather(), route)
+	add_child(customer)
+	customers.append(customer)
 
 # --- Ambient crowd -------------------------------------------------------
 # People who are not customers: they walk a through-path end to end and are
@@ -538,12 +539,12 @@ func _spawn_customer() -> void:
 # about them they also part around the queue instead of cutting through it.
 
 func _reset_passersby() -> void:
-	for w in walkers:
-		if is_instance_valid(w):
-			w.queue_free()
+	for walker: Customer in walkers:
+		if is_instance_valid(walker):
+			walker.queue_free()
 	walkers.clear()
 	_passby_timer = 0.0
-	for i in PASSBY_PREWARM:
+	for i: int in PASSBY_PREWARM:
 		_spawn_passerby(true)
 
 func _ambient_step(delta: float) -> void:
@@ -555,10 +556,10 @@ func _ambient_step(delta: float) -> void:
 		_passby_timer = randf_range(PASSBY_MIN_INTERVAL, PASSBY_MAX_INTERVAL)
 
 func _spawn_passerby(spread_out: bool) -> void:
-	var paths: Array = PlayerData.area_passby_paths()
+	var paths: Array[PackedVector3Array] = PlayerData.area_passby_paths()
 	if paths.is_empty():
 		return
-	var path: PackedVector3Array = PackedVector3Array(paths[randi() % paths.size()])
+	var path: PackedVector3Array = paths[randi() % paths.size()]
 	if path.size() < 2:
 		return
 	# A prewarmed walker starts partway along so the first wave is spread over
@@ -576,11 +577,11 @@ func _spawn_passerby(spread_out: bool) -> void:
 		_spawn_walker(path, 0)
 
 func _spawn_walker(path: PackedVector3Array, start_index: int) -> void:
-	var p = CustomerScene.instantiate()
-	p.position = path[start_index]
-	p.spawn_passerby(self, path, start_index)
-	add_child(p)
-	walkers.append(p)
+	var walker: Customer = CustomerScene.instantiate()
+	walker.position = path[start_index]
+	walker.spawn_passerby(self, path, start_index)
+	add_child(walker)
+	walkers.append(walker)
 
 # --- Crowd steering ------------------------------------------------------
 # One pass each frame gives every walker a push away from whoever is too close
@@ -588,27 +589,27 @@ func _spawn_walker(path: PackedVector3Array, start_index: int) -> void:
 # counter people are on rails, so they only ever act as obstacles.
 
 func _crowd_step() -> void:
-	var movers: Array = []
-	for c in customers:
-		if is_instance_valid(c) and c.is_steered():
-			movers.append(c)
-	for w in walkers:
-		if is_instance_valid(w):
-			movers.append(w)
+	var movers: Array[Customer] = []
+	for customer: Customer in customers:
+		if is_instance_valid(customer) and customer.is_steered():
+			movers.append(customer)
+	for walker: Customer in walkers:
+		if is_instance_valid(walker):
+			movers.append(walker)
 	# Anyone standing still matters as an obstacle: queued people, people at
 	# the counter, and any walker that is not currently moving.
-	var solids: Array = []
-	for c in customers:
-		if is_instance_valid(c) and not c.is_steered():
-			solids.append(c)
-	for w in walkers:
-		if is_instance_valid(w) and not w.is_steered():
-			solids.append(w)
-	for m in movers:
+	var solids: Array[Customer] = []
+	for customer: Customer in customers:
+		if is_instance_valid(customer) and not customer.is_steered():
+			solids.append(customer)
+	for walker: Customer in walkers:
+		if is_instance_valid(walker) and not walker.is_steered():
+			solids.append(walker)
+	for mover: Customer in movers:
 		var push := Vector3.ZERO
 		var slow: float = 1.0
-		for o in solids:
-			var d: Vector3 = m.position - o.position
+		for other: Customer in solids:
+			var d: Vector3 = mover.position - other.position
 			d.y = 0.0
 			var dist: float = d.length()
 			if dist < 0.0001:
@@ -623,10 +624,10 @@ func _crowd_step() -> void:
 				# Nearer than MIN_GAP is more than a nudge: yield to a stop.
 				if dist < MIN_GAP:
 					slow = minf(slow, clampf(dist / MIN_GAP, 0.0, 1.0))
-		for o in movers:
-			if o == m:
+		for other: Customer in movers:
+			if other == mover:
 				continue
-			var d: Vector3 = m.position - o.position
+			var d: Vector3 = mover.position - other.position
 			d.y = 0.0
 			var dist: float = d.length()
 			if dist >= 0.0001 and dist < PERSONAL_SPACE:
@@ -636,8 +637,8 @@ func _crowd_step() -> void:
 		# Fade out if too many pushes stack up, so nobody snaps around.
 		if push.length() > STEER_LIMIT:
 			push = push.normalized() * STEER_LIMIT
-		m.steer = push
-		m.speed_factor = slow
+		mover.steer = push
+		mover.speed_factor = slow
 
 # A batch eats lemons and sugar. Ice is deliberately NOT here: the recipe's
 # ice count is what one CUP holds, and it is spent when that cup is sold, so a
@@ -667,16 +668,16 @@ func _try_start_brewing() -> void:
 
 # Pops a badge above a customer's head. It is parented to the sim and runs on
 # real time, so it survives fast forward and the customer being freed mid-float.
-func spawn_reaction(c, kind: String) -> void:
-	if c == null or not is_instance_valid(c) or kind.is_empty():
+func spawn_reaction(customer: Customer, kind: String) -> void:
+	if customer == null or not is_instance_valid(customer) or kind.is_empty():
 		return
-	var badge = ReactionIcon.make(kind)
+	var badge: ReactionIcon = ReactionIcon.make(kind)
 	if badge == null:
 		return
 	add_child(badge)
 	# Hand over the person, not a fixed spot: the badge rides above their head
 	# as they walk off, which is where the sip actually happens.
-	badge.follow(c)
+	badge.follow(customer)
 
 # --- Leaving --------------------------------------------------------------
 
@@ -684,17 +685,17 @@ func spawn_reaction(c, kind: String) -> void:
 # sideways first, clear of the line, and then retraces the route they came in
 # on, so the way out never crosses the people still queueing. Anyone turned
 # away out on the pavement just carries on past the stand.
-func leave_route_for(c, from_line: bool) -> PackedVector3Array:
+func leave_route_for(customer: Customer, from_line: bool) -> PackedVector3Array:
 	var route := PackedVector3Array()
-	if c == null or not is_instance_valid(c):
+	if customer == null or not is_instance_valid(customer):
 		return route
-	var here: Vector3 = Vector3(c.position.x, 0.0, c.position.z)
+	var here: Vector3 = Vector3(customer.position.x, 0.0, customer.position.z)
 	if from_line:
 		# Step out to the outer edge of the queue, away from the other lane.
-		var outward: Vector3 = _lane_side if c.queue_lane == 0 else -_lane_side
+		var outward: Vector3 = _lane_side if customer.queue_lane == 0 else -_lane_side
 		route.append(here + outward * LANE_EXIT_STEP)
-	var arrival: PackedVector3Array = c.arrival_route()
-	for i in range(arrival.size() - 1, -1, -1):
+	var arrival: PackedVector3Array = customer.arrival_route()
+	for i: int in range(arrival.size() - 1, -1, -1):
 		var p: Vector3 = arrival[i]
 		if here.distance_to(p) < EXIT_SKIP_RADIUS:
 			continue
@@ -707,14 +708,14 @@ func leave_route_for(c, from_line: bool) -> PackedVector3Array:
 		route.append(here - _queue_dir * 14.0)
 	return route
 
-func _reject_customer(c, reason: String) -> void:
+func _reject_customer(customer: Customer, reason: String) -> void:
 	rejected_count += 1
 	if reject_reasons.has(reason):
 		reject_reasons[reason] += 1
 	else:
 		reject_reasons[reason] = 1
 	PlayerData.note_customer_skip(reason)
-	c.reject(reason)
+	customer.reject(reason)
 
 # Writes each lane's queue slots, then decides who, if anyone, is standing at
 # each window this frame.
@@ -722,15 +723,18 @@ func _update_queue_slots() -> void:
 	_write_slots(queue, _queue_front)
 	_write_slots(queue_b, _queue_front_b)
 	_age_lane_leavers()
-	for lane_line in [queue, queue_b]:
-		for x in lane_line:
-			if is_instance_valid(x):
-				x.at_window = false
+	_clear_window_flags(queue)
+	_clear_window_flags(queue_b)
 	_assign_window(queue, serve_target, _queue_front, 0)
 	_assign_window(queue_b, serve_target_b, _queue_front_b, 1)
 
-func _write_slots(line: Array, front: Vector3) -> void:
-	for i in line.size():
+func _clear_window_flags(line: Array[Customer]) -> void:
+	for customer: Customer in line:
+		if is_instance_valid(customer):
+			customer.at_window = false
+
+func _write_slots(line: Array[Customer], front: Vector3) -> void:
+	for i: int in line.size():
 		if not is_instance_valid(line[i]):
 			continue
 		var slot: Vector3 = front + _queue_dir * (float(i) * QUEUE_SPACING)
@@ -740,22 +744,22 @@ func _write_slots(line: Array, front: Vector3) -> void:
 # Whoever the window belongs to: the customer being served, or, with the window
 # free, the head of the line. The head only steps up once the last customer has
 # walked COUNTER_CLEARANCE away, which is what stops the two sharing a spot.
-func _assign_window(line: Array, serving, window_pos: Vector3, lane: int) -> void:
+func _assign_window(line: Array[Customer], serving: Customer, window_pos: Vector3, lane: int) -> void:
 	if serving != null and is_instance_valid(serving):
 		_place_at_window(serving, window_pos)
 		return
-	var leaver = _lane_leaver[lane]
+	var leaver: Customer = _lane_leaver[lane]
 	if leaver != null and is_instance_valid(leaver) \
 			and leaver.position.distance_to(window_pos) < COUNTER_CLEARANCE:
 		return
 	if line.is_empty():
 		return
-	var head = line[0]
+	var head: Customer = line[0]
 	if not is_instance_valid(head):
 		return
 	_place_at_window(head, window_pos)
 
-func _place_at_window(walker, window_pos: Vector3) -> void:
+func _place_at_window(walker: Customer, window_pos: Vector3) -> void:
 	if walker.counter_pos.distance_to(window_pos) > 0.0001:
 		walker.counter_pos = window_pos
 		walker.at_counter = false
@@ -764,8 +768,8 @@ func _place_at_window(walker, window_pos: Vector3) -> void:
 # Drops each lane's leaver once it has stepped clear, so the next customer is
 # allowed to take the window.
 func _age_lane_leavers() -> void:
-	for i in 2:
-		var leaver = _lane_leaver[i]
+	for i: int in 2:
+		var leaver: Customer = _lane_leaver[i]
 		if leaver == null or not is_instance_valid(leaver):
 			_lane_leaver[i] = null
 			continue
@@ -778,7 +782,7 @@ func _process_queue_front() -> void:
 	if _server_hired():
 		_serve_from(queue_b, true)
 
-func _serve_from(line: Array, second: bool) -> void:
+func _serve_from(line: Array[Customer], second: bool) -> void:
 	if line.is_empty():
 		return
 	if second and serve_target_b != null:
@@ -790,11 +794,11 @@ func _serve_from(line: Array, second: bool) -> void:
 	if cups_left <= 0:
 		# An empty jug is only fatal when another batch cannot be brewed.
 		if not _can_brew():
-			var waiting = line[0]
+			var waiting: Customer = line[0]
 			line.pop_front()
 			_reject_customer(waiting, "Out of stock!")
 		return
-	var front = line[0]
+	var front: Customer = line[0]
 	line.pop_front()
 	var window: Vector3 = _queue_front_b if second else _queue_front
 	if second:
@@ -811,30 +815,30 @@ func _finish_service() -> void:
 func _finish_service_b() -> void:
 	_end_service(serve_target_b, 1)
 
-func _end_service(c, lane: int) -> void:
+func _end_service(customer: Customer, lane: int) -> void:
 	if lane == 1:
 		serve_target_b = null
 		serve_remaining_b = 0.0
 	else:
 		serve_target = null
 		serve_remaining = 0.0
-	if c == null or not is_instance_valid(c):
+	if customer == null or not is_instance_valid(customer):
 		return
 	# Remember who just left this window: the next customer waits for them to
 	# step clear before taking the spot.
-	_lane_leaver[lane] = c
-	_resolve_sale(c, lane)
+	_lane_leaver[lane] = customer
+	_resolve_sale(customer, lane)
 
-func _resolve_sale(c, lane: int) -> void:
-	if c == null or not is_instance_valid(c):
+func _resolve_sale(customer: Customer, _lane: int) -> void:
+	if customer == null or not is_instance_valid(customer):
 		return
 	# Every cup needs ice and a cup of its own. Running out of either turns the
 	# customer away exactly like an empty rack, and the cup is only struck off
 	# the shelf once the sale is actually made.
 	if PlayerData.ice_stock < PlayerData.recipe_ice or PlayerData.cup_stock < 1:
-		_reject_customer(c, "Out of stock!")
+		_reject_customer(customer, "Out of stock!")
 		return
-	if c.evaluate_purchase():
+	if customer.evaluate_purchase():
 		cups_left -= 1
 		cups_sold += 1
 		revenue += PlayerData.sale_price
@@ -849,13 +853,13 @@ func _resolve_sale(c, lane: int) -> void:
 		# screen and the points behind it can never disagree. Nobody tastes
 		# before they buy, so a recipe that misses the ideal costs popularity
 		# here instead of costing the sale.
-		var opinion: Dictionary = c.score_recipe()
+		var opinion: Dictionary = customer.score_recipe()
 		_record_opinion(opinion)
-		c.buy(str(opinion.get("verdict", RecipeOpinion.NEUTRAL)))
+		customer.buy(str(opinion.get("verdict", RecipeOpinion.NEUTRAL)))
 		if cups_left <= 0:
 			_try_start_brewing()
 	else:
-		_reject_customer(c, c.reason)
+		_reject_customer(customer, customer.reason)
 
 func _record_opinion(opinion: Dictionary) -> void:
 	PlayerData.note_opinion(opinion)
@@ -896,9 +900,9 @@ func _close_day() -> void:
 		_finish_service()
 	if serve_target_b != null:
 		_finish_service_b()
-	for c in customers.duplicate():
-		if is_instance_valid(c):
-			c.dismiss_out()
+	for customer: Customer in customers.duplicate():
+		if is_instance_valid(customer):
+			customer.dismiss_out()
 	_end_day()
 
 func _end_day() -> void:
@@ -925,7 +929,7 @@ func _end_day() -> void:
 	print("Day Finished, saving...")
 	GameNet.sync_user_data()
 	_show_results()
-	directionalLight.rotation.y = deg_to_rad(startingLightAngle)
+	_sun.rotation.y = deg_to_rad(STARTING_LIGHT_ANGLE)
 	_refresh_status_bar()
 
 # Fills the scene card: the day's books top to bottom (where the stand was and
@@ -936,7 +940,7 @@ func _show_results() -> void:
 	# Profit is what the day actually made once the fee and the wages taken at
 	# start_day() are off it, so the headline figure is the honest one.
 	var profit: float = revenue - PlayerData.last_area_fee - PlayerData.last_staff_wage
-	_result_area.text = AreaCatalog.get_area(PlayerData.current_area).name
+	_result_area.text = AreaCatalog.get_area(PlayerData.current_area).display_name
 	_result_upfront.text = "Upfront Cost: Area Fee ($%.2f), Staff ($%.2f)" % [
 		PlayerData.last_area_fee, PlayerData.last_staff_wage]
 	_result_revenue.text = "Revenue: $%.2f" % revenue
@@ -947,15 +951,17 @@ func _show_results() -> void:
 	_result_rejected.text = "Customers Rejected: %d" % rejected_count
 	# Rejections read from the same SKIP_* buckets that were tallied.
 	var skips: Dictionary = PlayerData.opinion_totals.get("skips", {})
-	for entry in REJECT_ROWS:
-		var row: Control = _results_rows.get_node_or_null(str(entry[1]))
-		if row != null:
-			row.get_node("CountLabel").text = ": %d" % int(skips.get(str(entry[0]), 0))
+	for entry: Array in REJECT_ROWS:
+		var row: Control = _results_rows.get_node_or_null(str(entry[1])) as Control
+		if row == null:
+			continue
+		(row.get_node("CountLabel") as Label).text = ": %d" % int(skips.get(str(entry[0]), 0))
 	var totals: Dictionary = PlayerData.opinion_totals
-	for entry in TASTE_COLUMNS:
-		var column: Control = _results_rows.get_node_or_null("TasteRow/" + str(entry[1]))
-		if column != null:
-			column.get_node("Top/CountLabel").text = "%d" % int(totals.get(str(entry[0]), 0))
+	for entry: Array in TASTE_COLUMNS:
+		var column: Control = _results_rows.get_node_or_null("TasteRow/" + str(entry[1])) as Control
+		if column == null:
+			continue
+		(column.get_node("Top/CountLabel") as Label).text = "%d" % int(totals.get(str(entry[0]), 0))
 	results_panel.visible = true
 
 func _on_finish_day_pressed() -> void:
@@ -977,15 +983,13 @@ func is_fast_forward() -> bool:
 	return fast_forward
 
 func _update_speed_button() -> void:
-	var btn: Button = get_node_or_null("HUD/SpeedButton")
-	if btn == null:
+	var speed_button: Button = get_node_or_null("HUD/SpeedButton") as Button
+	if speed_button == null:
 		return
-	btn.visible = running
-	btn.disabled = not running
-	if fast_forward:
-		btn.text = "Fast Forward ON"
-	else:
-		btn.text = "Fast Forward x%d" % int(fast_forward_scale)
+	speed_button.visible = running
+	speed_button.disabled = not running
+	speed_button.text = "Fast Forward ON" if fast_forward \
+		else "Fast Forward x%d" % int(fast_forward_scale)
 
 func update_hud() -> void:
 	if time_label == null:
@@ -1023,11 +1027,11 @@ func _apply_effective_stats() -> void:
 	# multiplier goes to the crowd only: it raises the ceiling a customer will
 	# pay, and never the price the cup actually sells for.
 	eff_area_traffic = PlayerData.area_traffic() * PlayerData.popularity_traffic()
-	if PlayerData.is_hired(StaffMember.STAFF_ID.advertiser):
+	if PlayerData.is_hired(StaffMember.STAFF_ID.ADVERTISER):
 		eff_area_traffic *= StaffCatalog.AD_TRAFFIC
 	var news_item: NewsItem = NewsCatalog.get_item(PlayerData.current_news())
-	if news_item.effects == NewsItem.EffectTarget.traffic \
-			and NewsCatalog.applies_to_area(news_item.newsId, PlayerData.current_area):
+	if news_item != null and news_item.effect == NewsItem.EffectTarget.TRAFFIC \
+			and NewsCatalog.applies_to_area(news_item.news_id, PlayerData.current_area):
 		eff_area_traffic *= news_item.value
 	eff_price_mult = PlayerData.area_price_multiplier() * PlayerData.popularity_price()
 	var demand: float = Weather.demand_for(PlayerData.today_weather()) * eff_area_traffic

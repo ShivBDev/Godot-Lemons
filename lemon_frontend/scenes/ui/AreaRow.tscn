@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/menus/areas/AreaRow.gd" id="1_row"]
+
+[node name="AreaRow" type="PanelContainer"]
+mouse_filter = 1
+size_flags_horizontal = 3
+script = ExtResource("1_row")
+
+[node name="Pad" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="Column" type="VBoxContainer" parent="Pad"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Head" type="HBoxContainer" parent="Pad/Column"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Pad/Column/Head"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Pad/Column/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.16, 0.11, 0.06, 1)
+theme_override_font_sizes/font_size = 22
+text = "Area"
+
+[node name="Fee" type="Label" parent="Pad/Column/Head"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.42, 0.2, 1)
+theme_override_font_sizes/font_size = 18
+text = "Free"
+vertical_alignment = 1
+
+[node name="Blurb" type="Label" parent="Pad/Column"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.29, 0.22, 0.13, 1)
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 3
+
+[node name="Meta" type="HBoxContainer" parent="Pad/Column"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="TrafficPair" type="HBoxContainer" parent="Pad/Column/Meta"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Name" type="Label" parent="Pad/Column/Meta/TrafficPair"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.29, 0.22, 0.13, 1)
+theme_override_font_sizes/font_size = 16
+text = "Foot traffic:"
+
+[node name="Value" type="Label" parent="Pad/Column/Meta/TrafficPair"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.29, 0.22, 0.13, 1)
+theme_override_font_sizes/font_size = 16
+text = "Low"
+
+[node name="PricePair" type="HBoxContainer" parent="Pad/Column/Meta"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Name" type="Label" parent="Pad/Column/Meta/PricePair"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.29, 0.22, 0.13, 1)
+theme_override_font_sizes/font_size = 16
+text = "Willing to pay:"
+
+[node name="Value" type="Label" parent="Pad/Column/Meta/PricePair"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.29, 0.22, 0.13, 1)
+theme_override_font_sizes/font_size = 16
+text = "Low"
+
+[node name="FeePair" type="HBoxContainer" parent="Pad/Column/Meta"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Name" type="Label" parent="Pad/Column/Meta/FeePair"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.29, 0.22, 0.13, 1)
+theme_override_font_sizes/font_size = 16
+text = "Fee:"
+
+[node name="Value" type="Label" parent="Pad/Column/Meta/FeePair"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.29, 0.22, 0.13, 1)
+theme_override_font_sizes/font_size = 16
+text = "free"
+
+[node name="Popularity" type="VBoxContainer" parent="Pad/Column"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Label" type="Label" parent="Pad/Column/Popularity"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.29, 0.22, 0.13, 1)
+theme_override_font_sizes/font_size = 16
+text = "Popularity"
+
+[node name="Bar" type="ProgressBar" parent="Pad/Column/Popularity"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+show_percentage = false
+
+[node name="Move" type="Button" parent="Pad/Column"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Move Here"

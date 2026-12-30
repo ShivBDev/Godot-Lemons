@@ -6,17 +6,17 @@ class_name RecipeOpinion
 # A close miss is neutral. A wide miss is disliked, and names the ingredient
 # that was furthest off so the end-of-day screen can tally too much / too little.
 
-const INGREDIENTS: Array = ["lemons", "sugar", "ice"]
+const INGREDIENTS: Array[String] = ["lemons", "sugar", "ice"]
 const PERFECT_DELTA: int = 1
 const NEUTRAL_DELTA: int = 3
 
-const LOVE := "love"
-const NEUTRAL := "neutral"
-const DISLIKE := "dislike"
+const LOVE: String = "love"
+const NEUTRAL: String = "neutral"
+const DISLIKE: String = "dislike"
 
-const TOO_MUCH := "too_much"
-const TOO_LITTLE := "too_little"
-const JUST_RIGHT := "just_right"
+const TOO_MUCH: String = "too_much"
+const TOO_LITTLE: String = "too_little"
+const JUST_RIGHT: String = "just_right"
 
 static func score(recipe_lemons: int, recipe_sugar: int, recipe_ice: int, ideal_lemons: int, ideal_sugar: int, ideal_ice: int) -> Dictionary:
 	var deltas: Dictionary = {
@@ -28,7 +28,7 @@ static func score(recipe_lemons: int, recipe_sugar: int, recipe_ice: int, ideal_
 	var worst_id: String = "lemons"
 	var worst_delta: int = 0
 	var parts: Dictionary = {}
-	for id in INGREDIENTS:
+	for id: String in INGREDIENTS:
 		var delta: int = int(deltas[id])
 		var magnitude: int = absi(delta)
 		var band: String = JUST_RIGHT
@@ -71,13 +71,13 @@ static func summary_line(opinion: Dictionary) -> String:
 	var word: String = "too much" if delta > 0 else "too little"
 	return "%s %s" % [worst.capitalize(), word]
 
-const SKIP_PRICE := "price"
-const SKIP_QUEUE := "queue"
-const SKIP_WAIT := "wait"
-const SKIP_TASTE := "taste"
-const SKIP_STOCK := "stock"
-const SKIP_OTHER := "other"
-const SKIP_KEYS: Array = [SKIP_PRICE, SKIP_QUEUE, SKIP_WAIT, SKIP_TASTE, SKIP_STOCK, SKIP_OTHER]
+const SKIP_PRICE: String = "price"
+const SKIP_QUEUE: String = "queue"
+const SKIP_WAIT: String = "wait"
+const SKIP_TASTE: String = "taste"
+const SKIP_STOCK: String = "stock"
+const SKIP_OTHER: String = "other"
+const SKIP_KEYS: Array[String] = [SKIP_PRICE, SKIP_QUEUE, SKIP_WAIT, SKIP_TASTE, SKIP_STOCK, SKIP_OTHER]
 
 # Sorts a rejection's bubble text into the bucket it is counted under, so a
 # walk-away always lands somewhere specific instead of piling into "other".
@@ -104,10 +104,10 @@ static func skip_key_for(reason: String) -> String:
 
 static func empty_tally() -> Dictionary:
 	var bands: Dictionary = {}
-	for id in INGREDIENTS:
+	for id: String in INGREDIENTS:
 		bands[id] = {TOO_MUCH: 0, TOO_LITTLE: 0, JUST_RIGHT: 0}
 	var skips: Dictionary = {}
-	for key in SKIP_KEYS:
+	for key: String in SKIP_KEYS:
 		skips[key] = 0
 	return {
 		"served": 0,
@@ -133,7 +133,7 @@ static func record(tally: Dictionary, opinion: Dictionary) -> void:
 	tally["points"] = int(tally.get("points", 0)) + Popularity.points_for_verdict(verdict)
 	var parts: Dictionary = opinion.get("parts", {})
 	var bands: Dictionary = tally.get("bands", {})
-	for id in INGREDIENTS:
+	for id: String in INGREDIENTS:
 		if not bands.has(id):
 			bands[id] = {TOO_MUCH: 0, TOO_LITTLE: 0, JUST_RIGHT: 0}
 		var part: Dictionary = parts.get(id, {})
@@ -182,7 +182,7 @@ static func summary_lines(tally: Dictionary) -> PackedStringArray:
 		lines.append("Other: %d" % other)
 	var bands: Dictionary = tally.get("bands", {})
 	var labels: Dictionary = {"lemons": "Lemons", "sugar": "Sugar", "ice": "Ice"}
-	for id in INGREDIENTS:
+	for id: String in INGREDIENTS:
 		var row: Dictionary = bands.get(id, {})
 		lines.append("%s: %d too much, %d too little, %d just right" % [
 			str(labels[id]),

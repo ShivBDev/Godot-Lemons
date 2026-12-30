@@ -8,12 +8,16 @@
 
 config_version=5
 
+[admob]
+
+general/ios/app_id="ca-app-pub-2940196659565673~2499100356"
+
 [application]
 
 config/name="Lemons"
 run/main_scene="uid://d3pb86mio8bc4"
 config/features=PackedStringArray("4.7", "Mobile")
-config/icon="uid://cgxok2bn0i4l"
+config/icon="uid://cxdp05auksw8s"
 
 [autoload]
 
@@ -22,7 +26,7 @@ PlayerData="*uid://3cpctkrvy6me"
 NewsCatalog="*uid://dutjxglldwtmr"
 AreaCatalog="*uid://btxpnraf6totu"
 AdManager="*uid://c1difuipeff3t"
-AudioManager="*res://scripts/AudioManager.gd"
+AudioManager="*res://scripts/audio/AudioManager.gd"
 
 [display]
 
@@ -42,7 +46,10 @@ enabled=PackedStringArray("res://addons/admob/plugin.cfg")
 [file_customization]
 
 folder_colors={
+"res://addons/": "yellow",
 "res://assets/": "red",
+"res://audio/": "purple",
+"res://library/": "orange",
 "res://scenes/": "green",
 "res://scripts/": "blue"
 }
@@ -63,6 +70,7 @@ pointing/emulate_touch_from_mouse=true
 
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.8039216, 0.88235295, 0.6627451, 1)
 
 [summer]

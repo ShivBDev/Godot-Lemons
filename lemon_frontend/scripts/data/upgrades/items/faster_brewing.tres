@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="UpgradeItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrades/UpgradeItem.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/up_faster_brewing.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = "faster_brewing"
+display_name = "Faster Brewing"
+description = "Better equipment cuts brewing times."
+group = 0
+sort_order = 1
+max_level = 15
+base_cost = 55.0
+cost_growth = 1.5
+icon = ExtResource("2_icon")
+stat = 1
+mode = 1
+per_level = 0.92
+min_value = 1.0

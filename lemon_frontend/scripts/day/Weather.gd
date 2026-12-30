@@ -5,9 +5,10 @@ class_name Weather
 # This is a stateless helper: PlayerData owns the saved weather values and
 # DaySimulation decides when a day rolls over.
 
-enum Season { Summer, Fall, Winter, Spring }
+enum Season { SUMMER, FALL, WINTER, SPRING }
 
 const DAYS_PER_SEASON: int = 30
+const SEASON_COUNT: int = 4
 const TEMP_MIN: int = 55
 const TEMP_MAX: int = 105
 const RAIN_CHANCE: float = 0.28
@@ -21,8 +22,9 @@ const DEMAND_AT_HOT: float = 1.4
 # is derived from the day number, so an old save needs no new field to know
 # which season it is in.
 static func season_for_day(day: int) -> Season:
+	@warning_ignore("integer_division")
 	var index: int = (maxi(1, day) - 1) / DAYS_PER_SEASON
-	return index % 4
+	return (index % SEASON_COUNT) as Season
 
 static func season_name(season: Season) -> String:
 	return ["Summer", "Fall", "Winter", "Spring"][season]
@@ -31,9 +33,9 @@ static func season_name(season: Season) -> String:
 # base rate, spring 40 percent. Summer and fall keep the original odds.
 static func rain_chance_for(season: Season) -> float:
 	match season:
-		Season.Winter:
+		Season.WINTER:
 			return minf(1.0, RAIN_CHANCE * 1.6)
-		Season.Spring:
+		Season.SPRING:
 			return minf(1.0, RAIN_CHANCE * 1.4)
 	return RAIN_CHANCE
 
@@ -42,13 +44,13 @@ static func rain_chance_for(season: Season) -> float:
 # precipitation read as snow rather than rain.
 static func temp_range_for(season: Season) -> Vector2i:
 	match season:
-		Season.Fall:
+		Season.FALL:
 			return Vector2i(45, 85)
-		Season.Winter:
+		Season.WINTER:
 			# 30F is the loose clamp's floor, so a winter roll never snaps on
 			# the way back out of the save.
 			return Vector2i(30, 55)
-		Season.Spring:
+		Season.SPRING:
 			return Vector2i(50, 90)
 	return Vector2i(TEMP_MIN, TEMP_MAX)
 
